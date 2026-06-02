@@ -1,0 +1,60 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id             String        @id @default(uuid())
+  name           String
+  email          String        @unique
+  role           String        @default("USER") // ADMIN, USER
+  organizationId String?
+  organization   Organization? @relation("OrgMembers", fields: [organizationId], references: [id])
+  ownedOrg       Organization? @relation("OrgOwner")
+  routes         Route[]
+  createdAt      DateTime      @default(now())
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String   @unique
+  owner     User     @relation("OrgOwner", fields: [ownerId], references: [id])
+  members   User[]   @relation("OrgMembers")
+  plan      String   @default("FREE") // FREE, PRO
+  routes    Route[]
+  createdAt DateTime @default(now())
+}
+
+model Route {
+  id             String   @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String
+  createdBy      User     @relation(fields: [createdById], references: [id])
+  totalDistance  Float    // in km
+  totalTime      Float    // estimated in minutes
+  stops          Stop[]
+  createdAt      DateTime @default(now())
+}
+
+model Stop {
+  id        String   @id @default(uuid())
+  routeId   String
+  route     Route    @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  name      String
+  address   String
+  lat       Float
+  lng       Float
+  order     Int      // sequence in the route
+}
+
+model GeocodeCache {
+  address String @id
+  lat     Float
+  lng     Float
+}
