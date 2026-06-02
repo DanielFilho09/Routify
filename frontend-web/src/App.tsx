@@ -5,11 +5,9 @@ import {
   History, 
   Users, 
   LogOut, 
-  MapPin, 
   AlertCircle, 
   ExternalLink, 
   Share2, 
-  CheckCircle, 
   Plus, 
   Trash2, 
   FileSpreadsheet,
@@ -88,7 +86,6 @@ export default function App() {
   
   // Active states
   const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
-  const [orgName, setOrgName] = useState<string>('');
   
   // Upload Wizard states
   const [uploadFile, setUploadFile] = useState<File | null>(null);
